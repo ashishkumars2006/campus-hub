@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: campushub
+    runtime: static
+    buildCommand: echo "No build step required"
+    staticPublishPath: ./public
+    autoDeployTrigger: commit
