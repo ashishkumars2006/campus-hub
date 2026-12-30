@@ -77,3 +77,16 @@ Open <http://localhost:3000>.
 ## Validation
 
 Run `npm run check` to check JavaScript syntax. Run `npm start` with a reachable PostgreSQL database to exercise the full service. The `/api/health` endpoint returns `database: connected` when the database is reachable.
+
+## Troubleshooting: account creation shows Request failed (404)
+
+CampusHub must run as a **Render Web Service using Node**, not as a Render Static Site. The browser calls the same-origin endpoint `POST /api/auth/register`, which is implemented in `server.js`.
+
+1. Open `https://YOUR-SERVICE.onrender.com/api/health`.
+2. A working app server returns JSON with `status: "ok"` and `database: "connected"`.
+3. If that URL returns a Render 404 page, the wrong service type or deployment root is being used. Recreate the service from **New → Blueprint** using this repository, or change the service to a Node Web Service.
+4. The GitHub repository root must contain `render.yaml`, `package.json`, `server.js`, and the `public` folder. Inside `public`, both `index.html` and `app.js` must exist. Do not put these files one level down inside another `CampusHub_Render` folder.
+5. In the Web Service settings, the build command must be `npm install` and the start command must be `npm start`. The runtime must be Node. Do not create a Static Site for this project.
+6. After correcting the service, trigger **Manual Deploy → Deploy latest commit**, wait for it to finish, then hard-refresh the site (Ctrl+Shift+R / Cmd+Shift+R).
+
+If `/api/health` returns `database: "unavailable"` or HTTP 503 instead of 404, the Node server is running but the database connection needs attention. In Render, check that `DATABASE_URL` is populated from the `campushub-db` database and that the database is available. Do not delete the database if it already contains user accounts.
